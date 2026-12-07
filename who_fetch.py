@@ -1,5 +1,6 @@
 """Fetch SDG 3.2.2 observations from the WHO GHO OData API."""
 import json
+from logging import Handler
 import math
 import os
 import tempfile
@@ -65,5 +66,10 @@ def main():
     print(f"Saved {len(payload['observations'])} observations across {len(COUNTRIES)} countries to {DEST}")
 
 
+
 if __name__ == "__main__":
-    main()
+    initialize_database()
+    port = int(os.environ.get("PORT", sys.argv[1] if len(sys.argv) > 1 else 8000))
+    host = os.environ.get("HOST", "0.0.0.0" if "PORT" in os.environ else "127.0.0.1")
+    print(f"伺服器已啟動：http://{host}:{port}")
+    ThreadingHTTPServer((host, port), Handler).serve_forever()
